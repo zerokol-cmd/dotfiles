@@ -1,0 +1,5 @@
+# Apps launched from ~/.config/i3/config.
+# Installed by default; skip with SKIP_APPS=1 ./install.sh
+chromium
+discord
+steam

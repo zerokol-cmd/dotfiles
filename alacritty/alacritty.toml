@@ -1,0 +1,14 @@
+# Alacritty configuration
+#
+# This machine uses Alacritty's stock defaults; the only customization is
+# $TERMINAL=alacritty (set by install.sh in /etc/environment), which makes
+# i3's $mod+Return binding open Alacritty via i3-sensible-terminal.
+#
+# Add overrides here, for example:
+#
+# [font]
+# size = 11.0
+#
+# [colors.normal]
+# black   = "#1d2021"
+# white   = "#ebdbb2"

@@ -1,0 +1,35 @@
+# Base / build tools
+base-devel
+git
+curl
+meson
+ninja
+ccache
+asciidoc
+xmlto
+perl
+cmake
+python
+
+# Window manager and session services
+i3-wm
+i3status
+i3lock
+dex
+xss-lock
+lightdm
+lightdm-gtk-greeter
+networkmanager
+adw-gtk-theme
+
+# Terminal, editor, desktop utilities
+alacritty
+neovim
+feh
+dunst
+flameshot
+pcmanfm
+ripgrep
+libx11
+libxtst
+xdg-utils

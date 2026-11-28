@@ -1,0 +1,24 @@
+# Backups made by install.sh
+*.bak
+*.bak.*
+
+# Build output / caches
+i3-custom/build/
+*.o
+*.log
+__pycache__/
+*.pyc
+
+# Editor / OS noise
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Never commit credentials or private data
+.env
+secrets*
+*.token
+*.pem
+id_rsa*
+id_ed25519*

@@ -1,0 +1,35 @@
+#!/bin/sh
+# Send Previous/Next to the active MPRIS player (no playerctl needed).
+# Usage: mpris prev|next [--dry-run]
+
+action=$1
+dry=
+[ "$2" = "--dry-run" ] && dry=1
+
+players=$(busctl --user list --no-legend 2>/dev/null | awk '/^org\.mpris\.MediaPlayer2\./ {print $1}')
+[ -z "$players" ] && exit 0
+
+target=
+for p in $players; do
+    st=$(gdbus call --session --dest "$p" --object-path /org/mpris/MediaPlayer2 \
+        --method org.freedesktop.DBus.Properties.Get \
+        org.mpris.MediaPlayer2.Player PlaybackStatus 2>/dev/null)
+    case "$st" in
+        *Playing*) target=$p; break ;;
+    esac
+done
+[ -z "$target" ] && target=$(printf '%s\n' "$players" | head -n1)
+
+case "$action" in
+    prev) method=Previous ;;
+    next) method=Next ;;
+    *) echo "usage: $0 prev|next [--dry-run]" >&2; exit 2 ;;
+esac
+
+if [ -n "$dry" ]; then
+    echo "would call $method on $target"
+    exit 0
+fi
+
+exec dbus-send --session --type=method_call --dest="$target" \
+    /org/mpris/MediaPlayer2 "org.mpris.MediaPlayer2.Player.$method"

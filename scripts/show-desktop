@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Toggle a Windows-style 'Show desktop' for i3.
+
+First press moves all windows on every workspace to the scratchpad, revealing
+the PCManFM desktop (icons + wallpaper). Second press puts them back exactly
+where they were.
+"""
+
+import json
+import subprocess
+from pathlib import Path
+
+STATE = Path.home() / ".cache/i3-show-desktop.json"
+
+
+def i3(*args):
+    return subprocess.run(
+        ["i3-msg", *args], capture_output=True, text=True
+    ).stdout.strip()
+
+
+def windows_by_workspace():
+    tree = json.loads(i3("-t", "get_tree"))
+    found = []
+
+    def walk(node, ws=None):
+        if node.get("type") == "workspace" and node.get("num", -1) >= 0:
+            ws = node["num"]
+        if ws is not None and node.get("window"):
+            found.append({"id": node["id"], "ws": ws})
+        for child in node.get("nodes", []) + node.get("floating_nodes", []):
+            walk(child, ws)
+
+    walk(tree)
+    return found
+
+
+def current_workspace():
+    for ws in json.loads(i3("-t", "get_workspaces")):
+        if ws.get("focused"):
+            return ws["num"]
+    return None
+
+
+def main():
+    if STATE.exists():
+        try:
+            saved = json.loads(STATE.read_text())
+        except (OSError, ValueError):
+            saved = None
+        if saved:
+            for win in saved["windows"]:
+                i3(f'[con_id={win["id"]}] move window to workspace number {win["ws"]}')
+            if saved.get("workspace") is not None:
+                i3(f'workspace number {saved["workspace"]}')
+        STATE.unlink(missing_ok=True)
+        return
+
+    windows = windows_by_workspace()
+    if not windows:
+        return
+    workspace = current_workspace()
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps({"windows": windows, "workspace": workspace}))
+    for win in windows:
+        i3(f'[con_id={win["id"]}] move window to scratchpad')
+    if workspace is not None:
+        i3(f'workspace number {workspace}')
+
+
+if __name__ == "__main__":
+    main()
